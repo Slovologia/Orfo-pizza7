@@ -1,0 +1,1120 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>🍕 Кафе «Ингредиент Мысли»</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  
+  body {
+    font-family: 'Georgia', serif;
+    background: 
+      radial-gradient(circle at 15% 20%, rgba(244, 208, 63, 0.2) 0%, transparent 40%),
+      radial-gradient(circle at 85% 80%, rgba(231, 76, 60, 0.15) 0%, transparent 40%),
+      linear-gradient(135deg, #FFF8E7 0%, #FDEBD0 50%, #FAD7A0 100%);
+    min-height: 100vh;
+    padding: 15px;
+    color: #4A2C2A;
+    overflow-x: hidden;
+  }
+  
+  /* ВЫВЕСКА */
+  .signboard {
+    position: relative;
+    max-width: 600px;
+    margin: 0 auto 10px;
+    text-align: center;
+    padding: 25px 20px 20px;
+    background: linear-gradient(135deg, #8B4513 0%, #A0522D 50%, #8B4513 100%);
+    border: 6px solid #5D2F0F;
+    border-radius: 20px;
+    box-shadow: 0 8px 25px rgba(93, 47, 15, 0.4), inset 0 2px 10px rgba(255, 255, 255, 0.1);
+  }
+  
+  .signboard::before {
+    content: '';
+    position: absolute;
+    top: -15px;
+    left: 0; right: 0;
+    height: 30px;
+    background-image: 
+      radial-gradient(circle at 10% 50%, #FFD700 0%, #FFD700 8px, transparent 9px),
+      radial-gradient(circle at 25% 50%, #FF6B6B 0%, #FF6B6B 8px, transparent 9px),
+      radial-gradient(circle at 40% 50%, #4ECDC4 0%, #4ECDC4 8px, transparent 9px),
+      radial-gradient(circle at 55% 50%, #FFE66D 0%, #FFE66D 8px, transparent 9px),
+      radial-gradient(circle at 70% 50%, #FF6B6B 0%, #FF6B6B 8px, transparent 9px),
+      radial-gradient(circle at 85% 50%, #4ECDC4 0%, #4ECDC4 8px, transparent 9px);
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+  }
+  
+  .signboard h1 {
+    font-size: 2.2em;
+    color: #FFD700;
+    text-shadow: 2px 2px 0 #5D2F0F, 3px 3px 0 rgba(0,0,0,0.3);
+    letter-spacing: 3px;
+    font-style: italic;
+  }
+  
+  .signboard .subtitle {
+    color: #FFE66D;
+    font-style: italic;
+    margin-top: 5px;
+    font-size: 1em;
+  }
+  
+  /* ТАЙМЕР */
+  .timer-bar {
+    background: linear-gradient(90deg, #F5B041, #E74C3C);
+    color: white;
+    padding: 10px 25px;
+    border-radius: 50px;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.3em;
+    font-weight: bold;
+    box-shadow: 0 4px 15px rgba(231, 76, 60, 0.3);
+    margin: 15px auto;
+    min-width: 200px;
+    justify-content: center;
+  }
+  
+  .timer-bar.warning { animation: pulse 0.5s infinite alternate; }
+  
+  @keyframes pulse {
+    from { transform: scale(1); }
+    to { transform: scale(1.05); box-shadow: 0 4px 25px rgba(231, 76, 60, 0.6); }
+  }
+  
+  /* ГЛАВНАЯ СЕТКА */
+  .main-layout {
+    display: grid;
+    grid-template-columns: 1fr 400px;
+    gap: 20px;
+    max-width: 1400px;
+    margin: 15px auto;
+    align-items: start;
+  }
+  
+  /* СЕТКА СЛОВ */
+  .grid-area {
+    background: rgba(255, 255, 255, 0.5);
+    border: 3px dashed #D4A24C;
+    border-radius: 20px;
+    padding: 20px;
+    min-height: 400px;
+  }
+  
+  .grid-title {
+    text-align: center;
+    color: #C0392B;
+    font-size: 1.3em;
+    margin-bottom: 15px;
+    font-style: italic;
+  }
+  
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 12px;
+  }
+  
+  .card {
+    background: linear-gradient(135deg, #FFF8E7 0%, #FDEBD0 100%);
+    border: 3px solid #D4A24C;
+    border-radius: 15px;
+    padding: 15px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s;
+    font-size: 1.1em;
+    font-weight: bold;
+    color: #4A2C2A;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    position: relative;
+    min-height: 70px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  .card:hover:not(.done):not(.flying) {
+    transform: translateY(-5px) rotate(-1deg);
+    border-color: #E74C3C;
+    box-shadow: 0 8px 20px rgba(231, 76, 60, 0.3);
+    background: linear-gradient(135deg, #FFF8E7 0%, #FAD7A0 100%);
+  }
+  
+  .card.done {
+    opacity: 0;
+    pointer-events: none;
+  }
+  
+  .card.flying {
+    position: fixed;
+    z-index: 1000;
+    pointer-events: none;
+    transition: all 1.2s cubic-bezier(0.5, -0.3, 0.7, 1.3);
+  }
+  
+  .blank {
+    display: inline-block;
+    min-width: 22px;
+    border-bottom: 3px solid #E74C3C;
+    color: #E74C3C;
+    font-weight: bold;
+    margin: 0 2px;
+  }
+  
+  /* ПИЦЦА */
+  .plate-area {
+    position: sticky;
+    top: 15px;
+    text-align: center;
+  }
+  
+  .pizza {
+    position: relative;
+    width: 380px;
+    height: 380px;
+    margin: 0 auto;
+    border-radius: 50%;
+    background: 
+      radial-gradient(circle at 50% 50%, 
+        #F4D03F 0%, 
+        #F5B041 35%, 
+        #E67E22 65%, 
+        #BA4A00 85%, 
+        #8B4513 100%);
+    border: 10px solid #8B4513;
+    box-shadow: 
+      0 10px 30px rgba(93, 47, 15, 0.5),
+      inset 0 0 50px rgba(139, 69, 19, 0.3),
+      inset 0 0 100px rgba(230, 126, 34, 0.4);
+    overflow: hidden;
+  }
+  
+  .pizza::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background-image: 
+      radial-gradient(circle at 20% 30%, rgba(192, 57, 43, 0.5) 0%, transparent 18%),
+      radial-gradient(circle at 70% 20%, rgba(192, 57, 43, 0.4) 0%, transparent 15%),
+      radial-gradient(circle at 80% 60%, rgba(192, 57, 43, 0.5) 0%, transparent 20%),
+      radial-gradient(circle at 30% 75%, rgba(192, 57, 43, 0.4) 0%, transparent 18%),
+      radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.25) 0%, transparent 25%),
+      radial-gradient(circle at 60% 40%, rgba(255, 255, 255, 0.2) 0%, transparent 18%),
+      radial-gradient(circle at 15% 60%, rgba(255, 255, 255, 0.15) 0%, transparent 15%);
+  }
+  
+  .pizza::after {
+    content: '';
+    position: absolute;
+    inset: 20px;
+    border: 2px dashed rgba(139, 69, 19, 0.3);
+    border-radius: 50%;
+  }
+  
+  .plate-title {
+    color: #C0392B;
+    font-size: 1.2em;
+    margin-top: 15px;
+    font-style: italic;
+    font-weight: bold;
+  }
+  
+  /* ============ ИНГРЕДИЕНТЫ ============ */
+  .pizza-item {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    z-index: 2;
+    animation: dropItem 0.6s ease-out;
+    filter: drop-shadow(2px 3px 4px rgba(0,0,0,0.4));
+  }
+  
+  @keyframes dropItem {
+    0% { transform: translate(-50%, -50%) scale(0) rotate(-180deg); opacity: 0; }
+    60% { transform: translate(-50%, -50%) scale(1.3) rotate(20deg); opacity: 1; }
+    100% { transform: translate(-50%, -50%) scale(1) rotate(var(--rot, 0deg)); opacity: 1; }
+  }
+  
+  /* Пепперони */
+  .ing-pepperoni {
+    width: 55px;
+    height: 55px;
+    border-radius: 50%;
+    background: 
+      radial-gradient(circle at 30% 30%, #E74C3C 0%, #C0392B 60%, #922B21 100%);
+    box-shadow: 
+      inset 0 -3px 6px rgba(0,0,0,0.3),
+      inset 0 2px 4px rgba(255,255,255,0.2),
+      0 2px 4px rgba(0,0,0,0.3);
+    position: relative;
+  }
+  .ing-pepperoni::before {
+    content: '';
+    position: absolute;
+    inset: 8px;
+    background-image: 
+      radial-gradient(circle at 25% 35%, #FADBD8 0%, #FADBD8 3px, transparent 4px),
+      radial-gradient(circle at 65% 25%, #FADBD8 0%, #FADBD8 2px, transparent 3px),
+      radial-gradient(circle at 45% 65%, #FADBD8 0%, #FADBD8 3px, transparent 4px),
+      radial-gradient(circle at 75% 70%, #FADBD8 0%, #FADBD8 2px, transparent 3px),
+      radial-gradient(circle at 20% 75%, #FADBD8 0%, #FADBD8 2px, transparent 3px);
+  }
+  
+  /* Маслина */
+  .ing-olive {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: 
+      radial-gradient(circle at 35% 30%, #4A235A 0%, #2C0A1F 70%, #1A0510 100%);
+    box-shadow: 
+      inset 0 -3px 5px rgba(0,0,0,0.5),
+      inset 0 2px 3px rgba(255,255,255,0.15),
+      0 2px 4px rgba(0,0,0,0.4);
+    position: relative;
+  }
+  .ing-olive::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #E67E22 0%, #BA4A00 60%, #8B4513 100%);
+    transform: translate(-50%, -50%);
+    box-shadow: inset 0 -2px 3px rgba(0,0,0,0.4);
+  }
+  
+  /* Шампиньон */
+  .ing-mushroom {
+    width: 60px;
+    height: 48px;
+    position: relative;
+  }
+  .ing-mushroom::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 5px;
+    width: 50px;
+    height: 28px;
+    background: linear-gradient(180deg, #F5DEB3 0%, #D4A24C 70%, #8B4513 100%);
+    border-radius: 50% 50% 10% 10% / 80% 80% 20% 20%;
+    box-shadow: 
+      inset 0 -3px 5px rgba(0,0,0,0.3),
+      inset 0 2px 3px rgba(255,255,255,0.3);
+  }
+  .ing-mushroom::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 22px;
+    height: 22px;
+    background: linear-gradient(180deg, #F5DEB3 0%, #E8C890 100%);
+    border-radius: 30% 30% 50% 50%;
+    box-shadow: inset 0 -2px 3px rgba(0,0,0,0.2);
+  }
+  
+  /* Базилик */
+  .ing-basil {
+    width: 45px;
+    height: 30px;
+    background: 
+      radial-gradient(ellipse at 30% 40%, #58D68D 0%, #27AE60 50%, #1E8449 100%);
+    border-radius: 50% 10% 50% 10%;
+    box-shadow: 
+      inset 0 -2px 4px rgba(0,0,0,0.3),
+      inset 0 2px 3px rgba(255,255,255,0.2),
+      0 2px 3px rgba(0,0,0,0.3);
+    position: relative;
+  }
+  .ing-basil::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 10%;
+    width: 75%;
+    height: 1.5px;
+    background: rgba(30, 80, 40, 0.5);
+    transform: translateY(-50%) rotate(-5deg);
+  }
+  
+  /* Летающий ингредиент */
+  .flying-item {
+    position: fixed;
+    z-index: 1001;
+    pointer-events: none;
+    transition: all 1.2s cubic-bezier(0.5, -0.3, 0.7, 1.3);
+    filter: drop-shadow(3px 4px 6px rgba(0,0,0,0.5));
+  }
+  
+  /* ЧАШКА КОФЕ */
+  .coffee-progress {
+    max-width: 500px;
+    margin: 20px auto;
+    text-align: center;
+  }
+  
+  .coffee-cup {
+    position: relative;
+    width: 200px;
+    height: 180px;
+    margin: 0 auto;
+  }
+  
+  .cup-body {
+    position: absolute;
+    bottom: 0;
+    left: 20px;
+    width: 140px;
+    height: 140px;
+    background: white;
+    border: 5px solid #4A2C2A;
+    border-radius: 0 0 50px 50px;
+    overflow: hidden;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+  }
+  
+  .cup-coffee {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 0%;
+    background: linear-gradient(180deg, #8B4513 0%, #5D2F0F 100%);
+    transition: height 0.8s ease;
+  }
+  
+  .cup-coffee::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 8px;
+    background: linear-gradient(180deg, #D4A24C 0%, #8B4513 100%);
+    border-radius: 50%;
+  }
+  
+  .cup-handle {
+    position: absolute;
+    right: -25px;
+    top: 30px;
+    width: 40px;
+    height: 70px;
+    border: 5px solid #4A2C2A;
+    border-left: none;
+    border-radius: 0 30px 30px 0;
+    background: transparent;
+  }
+  
+  .cup-steam {
+    position: absolute;
+    top: -20px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 8px;
+  }
+  
+  .steam {
+    width: 8px;
+    height: 30px;
+    background: rgba(200, 200, 200, 0.6);
+    border-radius: 50%;
+    animation: steam 2s infinite;
+  }
+  
+  .steam:nth-child(2) { animation-delay: 0.3s; height: 40px; }
+  .steam:nth-child(3) { animation-delay: 0.6s; }
+  
+  @keyframes steam {
+    0% { transform: translateY(0) scaleX(1); opacity: 0.6; }
+    50% { transform: translateY(-15px) scaleX(1.3); opacity: 0.3; }
+    100% { transform: translateY(-30px) scaleX(0.8); opacity: 0; }
+  }
+  
+  .progress-text {
+    margin-top: 10px;
+    font-size: 1.1em;
+    font-weight: bold;
+    color: #4A2C2A;
+  }
+  
+  /* МОДАЛКА */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(74, 44, 42, 0.7);
+    z-index: 100;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+  }
+  
+  .modal-overlay.active {
+    display: flex;
+    animation: fadeIn 0.3s;
+  }
+  
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  
+  .modal {
+    background: linear-gradient(135deg, #FFF8E7, #FDEBD0);
+    border: 5px solid #D4A24C;
+    border-radius: 25px;
+    padding: 30px;
+    max-width: 500px;
+    width: 100%;
+    text-align: center;
+    position: relative;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+  }
+  
+  .modal-word {
+    font-size: 1.8em;
+    color: #C0392B;
+    margin: 15px 0;
+    font-weight: bold;
+    letter-spacing: 2px;
+  }
+  
+  .buttons {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin: 20px 0;
+  }
+  
+  .btn {
+    background: linear-gradient(135deg, #F4D03F, #D4A24C);
+    border: 3px solid #8B4513;
+    border-radius: 12px;
+    padding: 15px;
+    font-size: 1.3em;
+    font-weight: bold;
+    color: #4A2C2A;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: inherit;
+  }
+  
+  .btn:hover {
+    transform: scale(1.1);
+    background: linear-gradient(135deg, #D4A24C, #8B4513);
+    color: white;
+  }
+  
+  .btn.correct {
+    background: linear-gradient(135deg, #58D68D, #27AE60);
+    border-color: #229954;
+    color: white;
+    animation: bounce 0.5s;
+  }
+  
+  .btn.wrong {
+    background: linear-gradient(135deg, #EC7063, #E74C3C);
+    border-color: #CB4335;
+    color: white;
+    animation: shake 0.4s;
+  }
+  
+  @keyframes bounce {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.2); }
+  }
+  
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-8px); }
+    75% { transform: translateX(8px); }
+  }
+  
+  .feedback {
+    font-size: 1.1em;
+    font-weight: bold;
+    min-height: 30px;
+    margin: 10px 0;
+  }
+  
+  .feedback.success { color: #229954; }
+  .feedback.error { color: #CB4335; }
+  
+  .explanation {
+    background: white;
+    padding: 12px;
+    border-radius: 12px;
+    border-left: 5px solid #D4A24C;
+    margin: 10px 0;
+    font-style: italic;
+    color: #6E2C00;
+    text-align: left;
+    font-size: 0.95em;
+    display: none;
+  }
+  
+  .explanation.show { display: block; }
+  
+  .close-btn {
+    position: absolute;
+    top: 10px;
+    right: 15px;
+    background: none;
+    border: none;
+    font-size: 1.5em;
+    cursor: pointer;
+    color: #C0392B;
+  }
+  
+  /* ФИНАЛ — модалка поверх пиццы */
+  .final-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(74, 44, 42, 0.75);
+    z-index: 200;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+  }
+  
+  .final-overlay.active {
+    display: flex;
+    animation: fadeIn 0.5s;
+  }
+  
+  .final-screen {
+    text-align: center;
+    padding: 40px;
+    background: linear-gradient(135deg, #FFF8E7, #FDEBD0);
+    border: 5px solid #D4A24C;
+    border-radius: 25px;
+    max-width: 600px;
+    width: 100%;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+  }
+  
+  .final-screen h2 {
+    color: #C0392B;
+    font-size: 2em;
+    margin-bottom: 20px;
+  }
+  
+  .stars {
+    font-size: 3em;
+    margin: 20px 0;
+  }
+  
+  .restart-btn {
+    background: linear-gradient(135deg, #E74C3C, #C0392B);
+    color: white;
+    border: none;
+    padding: 15px 40px;
+    font-size: 1.2em;
+    border-radius: 30px;
+    cursor: pointer;
+    font-weight: bold;
+    margin-top: 20px;
+    font-family: inherit;
+    box-shadow: 0 5px 15px rgba(231, 76, 60, 0.4);
+    transition: all 0.2s;
+  }
+  
+  .restart-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(231, 76, 60, 0.5);
+  }
+  
+  .sound-toggle {
+    position: fixed;
+    top: 15px;
+    right: 15px;
+    background: white;
+    border: 3px solid #D4A24C;
+    border-radius: 50%;
+    width: 50px;
+    height: 50px;
+    font-size: 1.5em;
+    cursor: pointer;
+    z-index: 50;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.15);
+  }
+  
+  /* Пицца пульсирует в финале */
+  .pizza.celebrate {
+    animation: celebrate 1.5s ease-in-out infinite;
+  }
+  
+  @keyframes celebrate {
+    0%, 100% { transform: scale(1) rotate(0); }
+    25% { transform: scale(1.03) rotate(-2deg); }
+    75% { transform: scale(1.03) rotate(2deg); }
+  }
+  
+  @media (max-width: 900px) {
+    .main-layout { grid-template-columns: 1fr; }
+    .plate-area { position: static; }
+    .pizza { width: 300px; height: 300px; }
+  }
+</style>
+</head>
+<body>
+
+<button class="sound-toggle" id="soundToggle" title="Звук">🔊</button>
+
+<!-- ВЫВЕСКА -->
+<div class="signboard">
+  <h1>🍕 Ингредиент Мысли 🧀</h1>
+  <div class="subtitle">Кафе для гурманов орфографии</div>
+  <div class="timer-bar" id="timerBar">
+    <span>⏱️</span>
+    <span id="timer">05:00</span>
+  </div>
+</div>
+
+<!-- ГЛАВНАЯ РАСКЛАДКА -->
+<div class="main-layout">
+  
+  <!-- СЕТКА СЛОВ -->
+  <div class="grid-area">
+    <div class="grid-title">🧺 Склад ингредиентов — выбери продукт!</div>
+    <div class="grid" id="grid"></div>
+  </div>
+  
+  <!-- ПИЦЦА -->
+  <div class="plate-area">
+    <div class="pizza" id="pizza">
+      <div style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); color:#8B4513; font-style:italic; font-size:1em; text-align:center; opacity:0.4; z-index:1;">
+        🍕<br>Пицца<br>шефа
+      </div>
+    </div>
+    <div class="plate-title">✨ Готовая пицца</div>
+  </div>
+  
+</div>
+
+<!-- ЧАШКА КОФЕ -->
+<div class="coffee-progress">
+  <div class="coffee-cup">
+    <div class="cup-steam">
+      <div class="steam"></div>
+      <div class="steam"></div>
+      <div class="steam"></div>
+    </div>
+    <div class="cup-body">
+      <div class="cup-coffee" id="cupCoffee"></div>
+    </div>
+    <div class="cup-handle"></div>
+  </div>
+  <div class="progress-text">
+    ☕ Смена: <span id="progressText">0 / 0</span>
+  </div>
+</div>
+
+<!-- ФИНАЛ (модалка поверх пиццы) -->
+<div class="final-overlay" id="finalOverlay">
+  <div class="final-screen">
+    <h2 id="finalTitle">Смена окончена!</h2>
+    <div class="stars" id="stars"></div>
+    <div id="finalStats" style="font-size: 1.2em; color: #6E2C00;"></div>
+    <button class="restart-btn" onclick="location.reload()">🔄 Новая смена</button>
+  </div>
+</div>
+
+<!-- МОДАЛКА -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <button class="close-btn" onclick="closeModal()">✕</button>
+    <div style="font-size: 1em; color: #6E2C00;">Выбери правильную букву:</div>
+    <div class="modal-word" id="modalWord"></div>
+    <div class="buttons" id="buttons"></div>
+    <div class="feedback" id="feedback"></div>
+    <div class="explanation" id="explanation"></div>
+  </div>
+</div>
+
+<script>
+// ======= ДАННЫЕ СЛОВ (интерьер убран) =======
+const allWords = [
+  { word: 'х..лодный цех', answer: 'о', options: ['о','а','е','и'], 
+    explanation: 'Проверочное слово: хо́лод.', type: 'pepperoni' },
+  
+  { word: 'малиновое в..ренье', answer: 'а', options: ['а','о','е','я'], 
+    explanation: 'Проверочное слово: вари́ть.', type: 'olive' },
+  
+  { word: 'р..стительное масло', answer: 'а', options: ['а','о','е','я'], 
+    explanation: 'Корень с чередованием раст- // рос-. Перед СТ пишем А.', type: 'mushroom' },
+  
+  { word: 'выр..щенные травы', answer: 'а', options: ['а','о','е','я'], 
+    explanation: 'Корень с чередованием раст- // рос-. Перед СТ пишем А.', type: 'basil' },
+  
+  { word: 'обм..кнуть печенье', answer: 'а', options: ['а','о','е','я'], 
+    explanation: 'Корень мак // мок. Если дальше А — пишем А.', type: 'pepperoni' },
+  
+  { word: 'разл..жить по тарелкам', answer: 'о', options: ['а','о','е','я'], 
+    explanation: 'Корень лаг // лож. Если есть О — пишем О.', type: 'olive' },
+  
+  { word: 'предл..гать добавку', answer: 'а', options: ['а','о','е','я'], 
+    explanation: 'Корень лаг // лож. Нет О — пишем А.', type: 'mushroom' },
+  
+  { word: 'ра..сыпать', answer: 'с', options: ['с','з','ц','ш'], 
+    explanation: 'Приставка: перед глухой С пишем С.', type: 'basil' },
+  
+  { word: 'ра..мешать', answer: 'з', options: ['с','з','ж','ш'], 
+    explanation: 'Приставка: перед звонкой М пишем З.', type: 'pepperoni' },
+  
+  { word: 'ц..плёнок', answer: 'ы', options: ['ы','и','е','я'], 
+    explanation: 'Словарное слово: цыплёнок. После Ц пишем Ы.', type: 'olive' },
+  
+  { word: 'огурц..', answer: 'ы', options: ['ы','и','а','е'], 
+    explanation: 'Словарное слово: огурцы. Запомни написание!', type: 'mushroom' },
+  
+  { word: 'ц..корий', answer: 'и', options: ['и','ы','е','я'], 
+    explanation: 'После Ц в корне пишем И.', type: 'basil' },
+  
+  { word: 'варё..ое яйцо', answer: 'н', options: ['н','нн','—'], 
+    explanation: 'Отглагольное прилагательное без приставки и зависимых слов → одна Н.', type: 'pepperoni' },
+  
+  { word: 'сваре..ое яйцо', answer: 'нн', options: ['н','нн','—'], 
+    explanation: 'Причастие с приставкой → пишем НН.', type: 'olive' },
+  
+  { word: 'сушё..ые грибы', answer: 'н', options: ['н','нн','—'], 
+    explanation: 'Отглагольное прилагательное без приставки и зависимых слов → одна Н.', type: 'mushroom' },
+  
+  { word: 'сушё..ые в печке', answer: 'нн', options: ['н','нн','—'], 
+    explanation: 'Есть зависимое слово "в печке" → пишем НН.', type: 'basil' },
+  
+  { word: 'маринова..ые огурцы', answer: 'нн', options: ['н','нн','—'], 
+    explanation: 'В суффиксах -ова-/-ева- всегда пишем НН.', type: 'pepperoni' }
+];
+
+// Перемешиваем
+const words = [...allWords].sort(() => Math.random() - 0.5);
+
+let correctCount = 0;
+let score = 0;
+let timeLeft = 300;
+let timerInterval;
+let soundOn = true;
+let currentWord = null;
+
+// Позиции уже размещённых ингредиентов (в пикселях относительно центра пиццы)
+const placedPositions = [];
+const MIN_DISTANCE = 55; // минимальное расстояние между центрами ингредиентов
+
+// ======= ЗВУКИ =======
+let audioCtx;
+function initAudio() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+}
+function playSound(type) {
+  if (!soundOn) return;
+  initAudio();
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.connect(gain); gain.connect(audioCtx.destination);
+  
+  if (type === 'correct') {
+    osc.frequency.setValueAtTime(523, audioCtx.currentTime);
+    osc.frequency.setValueAtTime(659, audioCtx.currentTime + 0.1);
+    osc.frequency.setValueAtTime(784, audioCtx.currentTime + 0.2);
+    gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+    osc.start(); osc.stop(audioCtx.currentTime + 0.3);
+  } else if (type === 'wrong') {
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(200, audioCtx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(100, audioCtx.currentTime + 0.3);
+    gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+    osc.start(); osc.stop(audioCtx.currentTime + 0.3);
+  } else if (type === 'click') {
+    osc.frequency.setValueAtTime(800, audioCtx.currentTime);
+    gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.05);
+    osc.start(); osc.stop(audioCtx.currentTime + 0.05);
+  } else if (type === 'win') {
+    [523, 659, 784, 1047].forEach((freq, i) => {
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.connect(g); g.connect(audioCtx.destination);
+      o.frequency.setValueAtTime(freq, audioCtx.currentTime + i*0.15);
+      g.gain.setValueAtTime(0.3, audioCtx.currentTime + i*0.15);
+      g.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + i*0.15 + 0.3);
+      o.start(audioCtx.currentTime + i*0.15);
+      o.stop(audioCtx.currentTime + i*0.15 + 0.3);
+    });
+  }
+}
+
+// ======= ТАЙМЕР =======
+function startTimer() {
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    updateTimerDisplay();
+    if (timeLeft <= 30) document.getElementById('timerBar').classList.add('warning');
+    if (timeLeft <= 0) { clearInterval(timerInterval); endGame(); }
+  }, 1000);
+}
+function updateTimerDisplay() {
+  const m = Math.floor(timeLeft / 60);
+  const s = timeLeft % 60;
+  document.getElementById('timer').textContent = 
+    `${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;
+}
+
+// ======= СЕТКА СЛОВ =======
+function renderGrid() {
+  const grid = document.getElementById('grid');
+  grid.innerHTML = '';
+  words.forEach((w, i) => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.dataset.index = i;
+    card.innerHTML = formatWord(w.word);
+    card.onclick = () => openCard(i);
+    grid.appendChild(card);
+  });
+}
+
+function formatWord(word) {
+  return word.replace('..', '<span class="blank">?</span>');
+}
+
+// ======= МОДАЛКА =======
+function openCard(i) {
+  const card = document.querySelectorAll('.card')[i];
+  if (card.classList.contains('done') || card.classList.contains('flying')) return;
+  playSound('click');
+  currentWord = { ...words[i], index: i };
+  document.getElementById('modalWord').innerHTML = formatWord(words[i].word);
+  
+  const buttonsDiv = document.getElementById('buttons');
+  buttonsDiv.innerHTML = '';
+  const shuffledOptions = [...words[i].options].sort(() => Math.random() - 0.5);
+  shuffledOptions.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'btn';
+    btn.textContent = opt;
+    btn.onclick = () => checkAnswer(btn, opt);
+    buttonsDiv.appendChild(btn);
+  });
+  
+  document.getElementById('feedback').textContent = '';
+  document.getElementById('feedback').className = 'feedback';
+  document.getElementById('explanation').classList.remove('show');
+  document.getElementById('modal').classList.add('active');
+}
+
+function checkAnswer(btn, letter) {
+  const allBtns = document.querySelectorAll('#buttons .btn');
+  allBtns.forEach(b => b.onclick = null);
+  
+  if (letter === currentWord.answer) {
+    btn.classList.add('correct');
+    playSound('correct');
+    correctCount++;
+    score += 10;
+    document.getElementById('feedback').textContent = '✅ Отлично! Блюдо готово!';
+    document.getElementById('feedback').className = 'feedback success';
+    
+    setTimeout(() => {
+      flyToPizza(currentWord.index);
+      updateProgress();
+      closeModal();
+      if (correctCount === words.length) endGame();
+    }, 1000);
+  } else {
+    btn.classList.add('wrong');
+    playSound('wrong');
+    score = Math.max(0, score - 3);
+    document.getElementById('feedback').innerHTML = `❌ Неверно. Правильно: <b>${currentWord.answer.toUpperCase()}</b>`;
+    document.getElementById('feedback').className = 'feedback error';
+    
+    const expl = document.getElementById('explanation');
+    expl.innerHTML = `💡 <b>Запомни:</b> ${currentWord.explanation}`;
+    expl.classList.add('show');
+    
+    setTimeout(() => {
+      allBtns.forEach(b => {
+        if (b.textContent === currentWord.answer) b.classList.add('correct');
+      });
+      setTimeout(closeModal, 2500);
+    }, 1200);
+  }
+}
+
+// ======= УМНАЯ РАСКЛАДКА ИНГРЕДИЕНТОВ =======
+// Находит свободное место на пицце, где ингредиент не будет залезать на другие
+function findFreePosition(pizzaRadius) {
+  const maxRadius = pizzaRadius - 40; // отступ от края
+  const minRadius = 25; // не кладём в самый центр
+  
+  // Пытаемся найти свободную позицию случайным образом (до 80 попыток)
+  for (let attempt = 0; attempt < 80; attempt++) {
+    const angle = Math.random() * Math.PI * 2;
+    const radius = minRadius + Math.random() * (maxRadius - minRadius);
+    const x = Math.cos(angle) * radius;
+    const y = Math.sin(angle) * radius;
+    
+    // Проверяем расстояние до всех уже размещённых
+    let isFree = true;
+    for (const pos of placedPositions) {
+      const dx = x - pos.x;
+      const dy = y - pos.y;
+      const dist = Math.sqrt(dx*dx + dy*dy);
+      if (dist < MIN_DISTANCE) {
+        isFree = false;
+        break;
+      }
+    }
+    
+    if (isFree) {
+      return { x, y, angle, radius };
+    }
+  }
+  
+  // Если случайный поиск не удался — кладём по спирали от центра
+  // Это гарантирует, что даже при большом количестве ингредиентов они распределятся
+  const totalSlots = placedPositions.length + 1;
+  // Используем золотой угол для равномерного распределения
+  const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+  const angle = totalSlots * goldenAngle;
+  // Радиус растёт с количеством ингредиентов
+  const radius = Math.min(maxRadius, minRadius + Math.sqrt(totalSlots) * 25);
+  const x = Math.cos(angle) * radius;
+  const y = Math.sin(angle) * radius;
+  
+  return { x, y, angle, radius };
+}
+
+// ======= СОЗДАНИЕ ИНГРЕДИЕНТА =======
+function createIngredient(type, size = 1) {
+  const el = document.createElement('div');
+  el.className = 'ing-' + type;
+  el.style.transform = `scale(${size})`;
+  return el;
+}
+
+// ======= ПОЛЁТ СЛОВА → ПРЕВРАЩЕНИЕ В ИНГРЕДИЕНТ → ПИЦЦА =======
+function flyToPizza(index) {
+  const card = document.querySelectorAll('.card')[index];
+  const pizza = document.getElementById('pizza');
+  const cardRect = card.getBoundingClientRect();
+  const pizzaRect = pizza.getBoundingClientRect();
+  
+  // Находим свободное место НА ПИЦЦЕ заранее (до полёта)
+  const pizzaRadius = pizzaRect.width / 2;
+  const targetPos = findFreePosition(pizzaRadius);
+  
+  // Абсолютные координаты цели
+  const centerX = pizzaRect.left + pizzaRect.width/2;
+  const centerY = pizzaRect.top + pizzaRect.height/2;
+  const targetX = centerX + targetPos.x;
+  const targetY = centerY + targetPos.y;
+  
+  // Запоминаем позицию для будущих проверок
+  placedPositions.push({ x: targetPos.x, y: targetPos.y });
+  
+  // Создаём летающий ингредиент
+  const flyingEl = document.createElement('div');
+  flyingEl.className = 'flying-item';
+  const ingEl = createIngredient(words[index].type, 1.5);
+  flyingEl.appendChild(ingEl);
+  
+  // Старт — центр карточки
+  flyingEl.style.left = (cardRect.left + cardRect.width/2 - 40) + 'px';
+  flyingEl.style.top = (cardRect.top + cardRect.height/2 - 40) + 'px';
+  flyingEl.style.opacity = '1';
+  document.body.appendChild(flyingEl);
+  
+  // Анимируем полёт
+  requestAnimationFrame(() => {
+    flyingEl.style.left = (targetX - 40) + 'px';
+    flyingEl.style.top = (targetY - 40) + 'px';
+    flyingEl.style.transform = 'rotate(' + (Math.random() * 360) + 'deg)';
+  });
+  
+  // После анимации — добавляем на пиццу
+  setTimeout(() => {
+    flyingEl.remove();
+    card.classList.add('done');
+    
+    // Добавляем ингредиент на пиццу (в процентах от центра)
+    const item = document.createElement('div');
+    item.className = 'pizza-item';
+    const newIng = createIngredient(words[index].type, 1);
+    item.appendChild(newIng);
+    
+    const leftPct = 50 + (targetPos.x / pizzaRadius) * 50;
+    const topPct = 50 + (targetPos.y / pizzaRadius) * 50;
+    item.style.left = leftPct + '%';
+    item.style.top = topPct + '%';
+    item.style.setProperty('--rot', (Math.random() * 60 - 30) + 'deg');
+    pizza.appendChild(item);
+  }, 1300);
+}
+
+function updateProgress() {
+  const percent = (correctCount / words.length) * 100;
+  document.getElementById('cupCoffee').style.height = percent + '%';
+  document.getElementById('progressText').textContent = `${correctCount} / ${words.length}`;
+}
+
+function closeModal() {
+  document.getElementById('modal').classList.remove('active');
+}
+
+// ======= ФИНАЛ (пицца остаётся!) =======
+function endGame() {
+  clearInterval(timerInterval);
+  
+  // Пицца остаётся на экране, просто добавляем ей праздничную анимацию
+  const pizza = document.getElementById('pizza');
+  pizza.classList.add('celebrate');
+  
+  const percent = Math.round((correctCount / words.length) * 100);
+  let stars = '', title = '';
+  if (percent === 100) { stars = '⭐⭐⭐⭐⭐'; title = '🏆 Шеф-повар дня!'; }
+  else if (percent >= 80) { stars = '⭐⭐⭐⭐'; title = '👨‍🍳 Отличная смена!'; }
+  else if (percent >= 60) { stars = '⭐⭐⭐'; title = '🍕 Хороший результат!'; }
+  else if (percent >= 40) { stars = '⭐⭐'; title = '🧀 Нужно потренироваться'; }
+  else { stars = '⭐'; title = '🍅 Попробуй ещё раз!'; }
+  
+  if (percent >= 80) playSound('win');
+  
+  // Показываем модалку поверх пиццы (пицца видна за полупрозрачным фоном)
+  document.getElementById('finalTitle').textContent = title;
+  document.getElementById('stars').textContent = stars;
+  document.getElementById('finalStats').innerHTML = 
+    `Принято ингредиентов: <b>${correctCount} из ${words.length}</b><br>
+     Очки: <b>${score}</b><br>
+     Точность: <b>${percent}%</b><br><br>
+     <em style="color:#8B4513;">Твоя пицца готова — любуйся результатом!</em>`;
+  document.getElementById('finalOverlay').classList.add('active');
+}
+
+// ======= ЗВУК TOGGLE =======
+document.getElementById('soundToggle').onclick = () => {
+  soundOn = !soundOn;
+  document.getElementById('soundToggle').textContent = soundOn ? '🔊' : '🔇';
+};
+
+// ======= СТАРТ =======
+renderGrid();
+startTimer();
+</script>
+</body>
+</html>
